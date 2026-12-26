@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.1] - 2026-12-26
+
+### Changed
+
+- pi-durable 1.6.1 tagged hook results, so a `beforeCompact` answer is `{ kind: "decline" }` or `{ kind: "summary", summary }` instead of `{ decline: true }` or `{ summary }`. The classification logic — which reason may decline, and when a range falls before the sitting boundary — is untouched.
+- pi-durable 1.12.0, pi-ai 1.12.0 and chord 1.12.0, with the declared peers moved to `~1.12.0` and the dev pins to `1.12.0` — the shape a 1.12.0 host requires, since its loader quarantines an extension whose declared peer excludes the running host and treats pi-durable as an EXACT host module.
+- The dev toolchain moves with the family: TypeScript 7.1.2 and vitest 5.1.2.
+
 ## [0.8.0] - 2026-11-24
 
 ### Changed
@@ -19,7 +27,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [0.7.0] - 2026-11-17
 
 ### Fixed
-
 - Attachments-only user messages (typed `""`, e.g. a single `notes.md`)
   now drive the sitting-boundary query and `boundaryText` from their
   attachment names — previously the boundary query was empty apart from
@@ -50,24 +57,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   `check-manifest` enforces the same floor. No runtime change.
 
 ## [0.6.3] - 2026-11-15
-
 - The @sigrun/shared peer gains the 0.20.2 line (companion to
   sigrun-core 0.20.2, second re-cut of 0.20.0). No runtime change.
 
 ## [0.6.2] - 2026-11-15
-
 - The @sigrun/shared peer gains the 0.20.1 line (companion to
   sigrun-core 0.20.1, the re-cut of 0.20.0). No runtime change.
 
 ## [0.6.1] - 2026-11-15
-
 - Release-machinery only: the v0.6.0 tag tested against the then-
   unreleased core (the shared helpers this release imports exist only
   in core 0.20.0); CI now tests against core main during the train.
   Identical code to 0.6.0.
 
 ## [0.6.0] - 2026-11-15
-
 - Recognise `sigrun.user` input entries (attachments recorded on the
   entry) via the shared `isUserInput` helper.
 - The automatic-recall query is BOUNDED: at most 32 tokens of at most 64
@@ -88,7 +91,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [0.5.2] - 2026-11-15
 
 ### Fixed
-
 - The embedding sweep reads each source entry ONCE per pass. `embedPending`
   resolved the entry for every passage row, so a large attachment entry
   (6.5 MB, 3,352 passages) was re-read and re-parsed once per row and
@@ -103,7 +105,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [0.5.1] - 2026-11-14
 
 ### Fixed
-
 - A `load_skill` result is never externalized. A skill is instructions the
   model must follow whole; cutting a large one to a 6 KiB head made the model
   page the rest with `recall_open` and left the warden building skill cards
@@ -112,7 +113,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [0.5.0] - 2026-11-12
 
 ### Added
-
 - Long conversations are divided into sittings after a sufficiently long pause
   and enough accumulated history. New requests retain the current sitting and
   previous exchange, with a table of contents and recall making earlier
@@ -170,7 +170,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   is dropped and the rest of the list keeps working. The exported `UserRecallSettings` now types `localProviders` as a mutable array (type-only; it was `readonly string[]`).
 
 ### Removed
-
 - The `embedding` settings group is no longer declarable: embeddings come from
   `host.embeddings`, and the group is read only by the 0.3.0 migration (the v4
   vector label and the one-per-boot "embeddings moved to a provider" notice).
@@ -200,20 +199,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   returned.
 
 ### Added
-
 - One notice per boot for the primary admin when recall's settings still carry
   the dead `embedding` block: which model the block named, whether the existing
   vectors were kept (labelled `openai/<model>`) or are re-embedded, and that
   `embeddingModel` plus an OpenAI credential must be set.
 
 ## [0.2.1] - 2026-11-08
-
 - CI: test against the latest released core (core-ref: release). No code change.
 
 ## [0.2.0] - 2026-11-08
 
 ### Added
-
 - Deleted conversations are not recalled: search and auto-recall exclude
   conversations marked deleted, and stored injections forget deleted
   sources too (requires sigrun core's deleted-conversations release;
@@ -225,7 +221,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - peer pi-durable/pi-ai/chord ~1.5.0 (requires sigrun 0.11.0).
 
 ### Fixed
-
 - afterTool skips results of calls that never ran (pi-durable 1.5.0 hook semantics).
 
 
@@ -237,7 +232,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
      rather than erroring. -->
 
 ### Added
-
 - Published hooks `recall.index`, `recall.remove` and `recall.search`: the extension-to-extension seam that lets other extensions store, delete and search user-owned documents. Documents are keyed `(caller, user, id)`; a stored document's class is the strictest of its declared class and the classes of its existing `sources`; search without a user returns no hits and without a model surfaces only `normal` items.
 - User-owned documents (schema v3): documents with no conversation, surfaced in search
   (`recall_search` kind `"record"`), `recall_open` (`d:` handles), auto-recall and the
@@ -246,7 +240,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   FTS rows; v1 databases migrate through too.
 
 ### Fixed (0.1.5, folded into this line)
-
 - The `@sigrun/shared` peer accepts every line since the runtime value imports landed
   (`0.5.0 || 0.6.0 || 0.6.1 || 0.7.0 || 0.8.0`). It was pinned to a bare `0.5.0`, so a
   host running any later 0.x read as unaccepted even though the contract is unchanged —
@@ -255,7 +248,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [0.1.4] - 2026-11-04
 
 ### Fixed
-
 - The shutdown drain is bounded by a hard deadline: a capture-embedding fetch that never
   settles can no longer hang the drain (each round races `Promise.allSettled` against the
   remaining time, and the race's timer is cleared so fast settles leave no live timer).
@@ -271,18 +263,15 @@ minted at the pass's start from the 0.1.2 drain work).
 ## [0.1.3] - 2026-11-03
 
 ### Added
-
 - The search route accepts `?exclude=<conversationId>` so callers can reproduce auto-recall's exclusion of the current conversation (eval fidelity).
 - The eval harness (`scripts/recall-eval.ts`) supports a per-pair `exclude` field with client-side filtering, and over-fetches when excluding so filtered hits don't consume the top-k window.
 
 ### Fixed
-
 - (from polish wave 1, 0.1.2) The shutdown drain is bounded and its race timer clears on fast settles.
 
 ## [0.1.2] - Unreleased
 
 ### Fixed
-
 - Bound the shutdown drain: each round races `Promise.allSettled(pending)` against a timer for the remaining budget, so a capture whose embedding fetch never settles can no longer hang `harnessShutdown` past the 30s deadline; the database still closes.
 - Automatic recall degrades to lexical search when settings/embedder resolution fails transiently and retries on the next turn instead of permanently losing semantic search for the process lifetime.
 - `embedPending` now matches pending passages on `blockIndex` as well as message and offset, so a wrong block can no longer be silently vectorized with another block's text.
@@ -294,18 +283,15 @@ minted at the pass's start from the 0.1.2 drain work).
 ## [0.1.1] - Unreleased
 
 ### Fixed
-
 - Version bump only: 0.1.0 was occupied by a registry-side staging artifact and is permanently unavailable; this is the initial published release.
 
 ## [0.1.0] - Unreleased
 
 ### Changed (release pinning)
-
 - `@sigrun/shared` is pinned as a peer at `0.5.0` (runtime VALUE imports — `accessOf` — ride the peer, with the dev `file:` link to core's workspace, the ext-gateway family posture).
 - `@sigrun/sigrun` stays the development `file:../sigrun` link (types-only consumption; core 0.5.0 carries C1 on the registry — but this repo never imports it at runtime, so no pin is needed for installs).
 
 ### Added
-
 - Idempotent capture of conversation turns, tool calls/results, and whole large tool results with redacted porter/trigram indexes.
 - Live audience and confidentiality enforcement, optional semantic embeddings, and bounded recency-ranked search.
 - Replay-safe `recall_search`/`recall_open` tools and byte-stable request-only automatic recall.
