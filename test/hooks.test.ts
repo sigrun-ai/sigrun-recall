@@ -2,10 +2,10 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { Type } from "typebox";
+import { compile, map, obj } from "@earendil-works/pi-schema";
+import { formats } from "@earendil-works/pi-schema/formats";
 import type { PublishedHookCall } from "@sigrun/sigrun/extension";
 import type { SessionMeta } from "@sigrun/shared/session-meta";
-import { Compile } from "typebox/compile";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { RecallDb, type ItemRow } from "../src/db.js";
@@ -103,6 +103,11 @@ function card(overrides: Record<string, unknown> = {}) {
   };
 }
 
+/** A schema's declared properties as JSON (pi-schema's `Schema<T>` is opaque). */
+function props(schema: unknown): Record<string, any> {
+	return (schema as { properties?: Record<string, any> }).properties ?? {};
+}
+
 describe("published hooks", () => {
   it("index then search finds the card with a d: handle and its date", async () => {
     const { byName } = setup();
@@ -178,9 +183,11 @@ describe("published hooks", () => {
 
   it("the index input schema rejects a non-ISO date", () => {
     // Same Compile call shape core's registry uses; also pins the root re-export.
-    const schema = Compile(Type.Object({ date: RecallIndexInput.properties.date }));
-    expect(schema.Check({ date: "not-a-date" })).toBe(false);
-    expect(schema.Check({ date: DATE })).toBe(true);
+    const schema = compile(obj({ date: props(RecallIndexInput).date }, { open: true }), {
+      formats,
+    });
+    expect(schema.check({ date: "not-a-date" })).toBe(false);
+    expect(schema.check({ date: DATE })).toBe(true);
   });
 
   it("index is idempotent: same payload → changed false", async () => {

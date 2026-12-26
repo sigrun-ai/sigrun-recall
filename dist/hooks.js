@@ -1,56 +1,56 @@
-import { Type } from "typebox";
-export const RecallIndexInput = Type.Object({
-    id: Type.String({ minLength: 1, maxLength: 256 }),
-    kind: Type.String({ minLength: 1, maxLength: 64 }),
-    title: Type.String({ maxLength: 512 }),
-    text: Type.String(),
-    date: Type.String({ format: "date-time" }),
-    url: Type.Optional(Type.String()),
-    class: Type.Optional(Type.Union([Type.Literal("normal"), Type.Literal("local-only")])),
-    sources: Type.Optional(Type.Array(Type.String(), { maxItems: 100 })),
-});
-export const RecallIndexOutput = Type.Object({
-    handle: Type.String(),
-    class: Type.Union([Type.Literal("normal"), Type.Literal("local-only")]),
-    changed: Type.Boolean(),
-});
-export const RecallRemoveInput = Type.Object({
-    id: Type.String({ minLength: 1, maxLength: 256 }),
-});
-export const RecallRemoveOutput = Type.Object({
-    removed: Type.Boolean(),
-});
-export const RecallSearchInput = Type.Object({
-    query: Type.String(),
-    limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 50 })),
-    kinds: Type.Optional(Type.Array(Type.Union([
-        Type.Literal("turn"),
-        Type.Literal("tool"),
-        Type.Literal("artifact"),
-        Type.Literal("doc"),
+import { arr, bool, int, lit, obj, opt, str, union } from "@earendil-works/pi-schema";
+export const RecallIndexInput = obj({
+    id: str({ minLength: 1, maxLength: 256 }),
+    kind: str({ minLength: 1, maxLength: 64 }),
+    title: str({ maxLength: 512 }),
+    text: str(),
+    date: str({ format: "date-time" }),
+    url: opt(str()),
+    class: opt(union([lit("normal"), lit("local-only")])),
+    sources: opt(arr(str(), { maxItems: 100 })),
+}, { open: true });
+export const RecallIndexOutput = obj({
+    handle: str(),
+    class: union([lit("normal"), lit("local-only")]),
+    changed: bool(),
+}, { open: true });
+export const RecallRemoveInput = obj({
+    id: str({ minLength: 1, maxLength: 256 }),
+}, { open: true });
+export const RecallRemoveOutput = obj({
+    removed: bool(),
+}, { open: true });
+export const RecallSearchInput = obj({
+    query: str(),
+    limit: opt(int({ minimum: 1, maximum: 50 })),
+    kinds: opt(arr(union([
+        lit("turn"),
+        lit("tool"),
+        lit("artifact"),
+        lit("doc"),
     ]))),
-    model: Type.Optional(Type.Object({
-        provider: Type.String(),
-        modelId: Type.String(),
+    model: opt(obj({
+        provider: str(),
+        modelId: str(),
     })),
-});
-export const RecallSearchOutput = Type.Object({
-    hits: Type.Array(Type.Object({
-        handle: Type.String(),
-        kind: Type.Union([
-            Type.Literal("turn"),
-            Type.Literal("tool"),
-            Type.Literal("artifact"),
-            Type.Literal("doc"),
+}, { open: true });
+export const RecallSearchOutput = obj({
+    hits: arr(obj({
+        handle: str(),
+        kind: union([
+            lit("turn"),
+            lit("tool"),
+            lit("artifact"),
+            lit("doc"),
         ]),
-        title: Type.String(),
-        date: Type.String(),
-        snippet: Type.String(),
-        class: Type.Union([Type.Literal("normal"), Type.Literal("local-only")]),
-        provider: Type.Optional(Type.String()),
-        id: Type.Optional(Type.String()),
+        title: str(),
+        date: str(),
+        snippet: str(),
+        class: union([lit("normal"), lit("local-only")]),
+        provider: opt(str()),
+        id: opt(str()),
     })),
-});
+}, { open: true });
 function requireUser(call, name) {
     if (call.user === undefined)
         throw new Error(`${name} needs a user`);

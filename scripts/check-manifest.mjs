@@ -76,9 +76,9 @@ check(typeof manifest.homepage === "string", "package.json: homepage absent");
 const HOST_MODULE_PINS = {
 	"@sigrun/sigrun": ">=0.20.0",
 	"@earendil-works/pi-durable": "~1.12.0",
+	"@earendil-works/pi-schema": "~1.12.0",
 	"@earendil-works/pi-ai": "~1.12.0",
 	"@earendil-works/chord": "~1.12.0",
-	typebox: "1.3.27",
 	// Open floor (C5): any shared line carrying the runtime value import
 	// (accessOf) plus the turns/embeddings/session-meta surface this
 	// extension uses. 0.20.0 is the first published line that does.
@@ -89,6 +89,7 @@ const DEV_PIN_OVERRIDES = {
 	"@earendil-works/chord": "1.12.0",
 	"@earendil-works/pi-ai": "1.12.0",
 	"@earendil-works/pi-durable": "1.12.0",
+	"@earendil-works/pi-schema": "1.12.0",
 };
 const peers = manifest.peerDependencies ?? {};
 const devDeps = manifest.devDependencies ?? {};

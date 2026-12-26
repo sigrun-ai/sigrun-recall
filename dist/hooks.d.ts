@@ -1,54 +1,54 @@
-import { Type, type Static } from "typebox";
+import { type Static } from "@earendil-works/pi-schema";
 import type { PublishedHook } from "@sigrun/sigrun/extension";
 import type { SessionMeta } from "@sigrun/shared/session-meta";
 import type { RecallDb } from "./db.js";
 import type { Searcher } from "./search.js";
-export declare const RecallIndexInput: Type.TObject<{
-    id: Type.TString;
-    kind: Type.TString;
-    title: Type.TString;
-    text: Type.TString;
-    date: Type.TString;
-    url: Type.TOptional<Type.TString>;
-    class: Type.TOptional<Type.TUnion<[Type.TLiteral<"normal">, Type.TLiteral<"local-only">]>>;
-    sources: Type.TOptional<Type.TArray<Type.TString>>;
+export declare const RecallIndexInput: import("@earendil-works/pi-schema").Schema<{
+    id: string;
+    kind: string;
+    title: string;
+    text: string;
+    date: string;
+    url?: string | undefined;
+    class?: "local-only" | "normal" | undefined;
+    sources?: string[] | undefined;
 }>;
 export type RecallIndexInput = Static<typeof RecallIndexInput>;
-export declare const RecallIndexOutput: Type.TObject<{
-    handle: Type.TString;
-    class: Type.TUnion<[Type.TLiteral<"normal">, Type.TLiteral<"local-only">]>;
-    changed: Type.TBoolean;
+export declare const RecallIndexOutput: import("@earendil-works/pi-schema").Schema<{
+    handle: string;
+    class: "local-only" | "normal";
+    changed: boolean;
 }>;
 export type RecallIndexOutput = Static<typeof RecallIndexOutput>;
-export declare const RecallRemoveInput: Type.TObject<{
-    id: Type.TString;
+export declare const RecallRemoveInput: import("@earendil-works/pi-schema").Schema<{
+    id: string;
 }>;
 export type RecallRemoveInput = Static<typeof RecallRemoveInput>;
-export declare const RecallRemoveOutput: Type.TObject<{
-    removed: Type.TBoolean;
+export declare const RecallRemoveOutput: import("@earendil-works/pi-schema").Schema<{
+    removed: boolean;
 }>;
 export type RecallRemoveOutput = Static<typeof RecallRemoveOutput>;
-export declare const RecallSearchInput: Type.TObject<{
-    query: Type.TString;
-    limit: Type.TOptional<Type.TInteger>;
-    kinds: Type.TOptional<Type.TArray<Type.TUnion<[Type.TLiteral<"turn">, Type.TLiteral<"tool">, Type.TLiteral<"artifact">, Type.TLiteral<"doc">]>>>;
-    model: Type.TOptional<Type.TObject<{
-        provider: Type.TString;
-        modelId: Type.TString;
-    }>>;
+export declare const RecallSearchInput: import("@earendil-works/pi-schema").Schema<{
+    query: string;
+    limit?: number | undefined;
+    kinds?: ("artifact" | "doc" | "tool" | "turn")[] | undefined;
+    model?: {
+        provider: string;
+        modelId: string;
+    } | undefined;
 }>;
 export type RecallSearchInput = Static<typeof RecallSearchInput>;
-export declare const RecallSearchOutput: Type.TObject<{
-    hits: Type.TArray<Type.TObject<{
-        handle: Type.TString;
-        kind: Type.TUnion<[Type.TLiteral<"turn">, Type.TLiteral<"tool">, Type.TLiteral<"artifact">, Type.TLiteral<"doc">]>;
-        title: Type.TString;
-        date: Type.TString;
-        snippet: Type.TString;
-        class: Type.TUnion<[Type.TLiteral<"normal">, Type.TLiteral<"local-only">]>;
-        provider: Type.TOptional<Type.TString>;
-        id: Type.TOptional<Type.TString>;
-    }>>;
+export declare const RecallSearchOutput: import("@earendil-works/pi-schema").Schema<{
+    hits: {
+        handle: string;
+        kind: "artifact" | "doc" | "tool" | "turn";
+        title: string;
+        date: string;
+        snippet: string;
+        class: "local-only" | "normal";
+        provider?: string | undefined;
+        id?: string | undefined;
+    }[];
 }>;
 export type RecallSearchOutput = Static<typeof RecallSearchOutput>;
 export interface PublishedHooksDeps {

@@ -1,4 +1,4 @@
-import { Type } from "typebox";
+import { lit, num, obj, opt, str, union } from "@earendil-works/pi-schema";
 import { defineTool } from "@earendil-works/pi-durable";
 import { audienceCovers } from "./audience.js";
 import { mayRead } from "./policy.js";
@@ -83,17 +83,17 @@ export function createTools(deps) {
     const search = defineTool({
         name: "recall_search",
         description: "Search past conversations and stored tool results for relevant material. Earlier sittings of this conversation are searchable too.",
-        parameters: Type.Object({
-            query: Type.String(),
-            since: Type.Optional(Type.String()),
-            until: Type.Optional(Type.String()),
-            kind: Type.Optional(Type.Union([
-                Type.Literal("conversation"),
-                Type.Literal("page"),
-                Type.Literal("record"),
+        parameters: obj({
+            query: str(),
+            since: opt(str()),
+            until: opt(str()),
+            kind: opt(union([
+                lit("conversation"),
+                lit("page"),
+                lit("record"),
             ])),
-            conversation: Type.Optional(Type.Number()),
-        }),
+            conversation: opt(num()),
+        }, { open: true }),
         replay: "safe",
         async execute(args, api, context) {
             const conversationId = Number(api.conversationId);
@@ -147,11 +147,11 @@ export function createTools(deps) {
     const open = defineTool({
         name: "recall_open",
         description: "Open a recalled passage or read a slice of a stored artifact. Earlier sittings of this conversation are searchable too.",
-        parameters: Type.Object({
-            handle: Type.String(),
-            offset: Type.Optional(Type.Number()),
-            length: Type.Optional(Type.Number({ maximum: OPEN_LIMIT })),
-        }),
+        parameters: obj({
+            handle: str(),
+            offset: opt(num()),
+            length: opt(num({ maximum: OPEN_LIMIT })),
+        }, { open: true }),
         replay: "safe",
         async execute(args, api, context) {
             const conversationId = Number(api.conversationId);
