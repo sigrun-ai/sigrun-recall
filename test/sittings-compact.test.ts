@@ -177,7 +177,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "threshold", entries: [turn(1, "one"), turn(2, "two")], firstKept: 30 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ decline: true });
+		expect(result).toEqual({ kind: "decline" });
 		expect(calls).toHaveLength(0);
 	});
 
@@ -189,7 +189,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "overflow", entries: [turn(1, "one"), turn(2, "two")], firstKept: 30 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ summary: OVERFLOW_SUMMARY });
+		expect(result).toEqual({ kind: "summary", summary: OVERFLOW_SUMMARY });
 		expect(calls).toHaveLength(0);
 	});
 
@@ -201,7 +201,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "manual", entries: [turn(1, "one"), turn(2, "two")], firstKept: 40 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ summary: OVERFLOW_SUMMARY });
+		expect(result).toEqual({ kind: "summary", summary: OVERFLOW_SUMMARY });
 		expect(calls).toHaveLength(0);
 	});
 
@@ -214,7 +214,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "threshold", entries, firstKept: 50 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ summary: "in-sitting summary" });
+		expect(result).toEqual({ kind: "summary", summary: "in-sitting summary" });
 		expect(calls).toHaveLength(1);
 		expect(calls[0]!.role).toBe("utility");
 		expect(calls[0]!.systemPrompt).toBe(SUMMARY_PROMPT);
@@ -236,7 +236,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "threshold", entries, firstKept: 50 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ summary: "summary" });
+		expect(result).toEqual({ kind: "summary", summary: "summary" });
 		expect(calls).toHaveLength(1);
 		expect(calls[0]!.prompt).toContain("fresh in-sitting question");
 		expect(calls[0]!.prompt).not.toContain("OLD-SECRET");
@@ -256,7 +256,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "threshold", entries, firstKept: 70 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ summary: "summary" });
+		expect(result).toEqual({ kind: "summary", summary: "summary" });
 		expect(calls).toHaveLength(1);
 		expect(calls[0]!.prompt).toContain("EARLIER-SUMMARY");
 		expect(calls[0]!.prompt).toContain("in-sitting question");
@@ -278,7 +278,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "overflow", entries, firstKept: 70 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ summary: "summary" });
+		expect(result).toEqual({ kind: "summary", summary: "summary" });
 		expect(calls).toHaveLength(1);
 		expect(calls[0]!.prompt).toContain("turn 40");
 		expect(calls[0]!.prompt).toContain("turn 60");
@@ -296,7 +296,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "threshold", entries, firstKept: 50 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ summary: "summary" });
+		expect(result).toEqual({ kind: "summary", summary: "summary" });
 		expect(calls).toHaveLength(1);
 		expect(calls[0]!.prompt).not.toContain("old summary");
 		expect(calls[0]!.prompt).toContain("in-sitting");
@@ -322,7 +322,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "overflow", entries: [turn(10, "old"), turn(41, "new")], firstKept: 50 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ summary: OVERFLOW_SUMMARY });
+		expect(result).toEqual({ kind: "summary", summary: OVERFLOW_SUMMARY });
 		expect(calls).toHaveLength(1);
 	});
 
@@ -334,7 +334,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "threshold", entries: [turn(10, "old"), turn(41, "new")], firstKept: 50 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ decline: true });
+		expect(result).toEqual({ kind: "decline" });
 	});
 
 	it("a pre-boundary marker triggers summarization even when every entry id is after the boundary", async () => {
@@ -351,7 +351,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "overflow", entries, firstKept: 61 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ summary: "marker-classified summary" });
+		expect(result).toEqual({ kind: "summary", summary: "marker-classified summary" });
 		expect(calls).toHaveLength(1);
 		expect(calls[0]!.prompt).toContain("turn 40");
 		expect(calls[0]!.prompt).toContain("turn 60");
@@ -366,7 +366,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "overflow", entries: [turn(10, "old"), turn(41, "new")], firstKept: 50 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ summary: OVERFLOW_SUMMARY });
+		expect(result).toEqual({ kind: "summary", summary: OVERFLOW_SUMMARY });
 		expect(calls).toHaveLength(1);
 	});
 
@@ -378,7 +378,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "manual", entries: [turn(10, "old"), turn(41, "new")], firstKept: 50 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ summary: OVERFLOW_SUMMARY });
+		expect(result).toEqual({ kind: "summary", summary: OVERFLOW_SUMMARY });
 	});
 
 	it("an empty completion on threshold declines", async () => {
@@ -389,7 +389,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "threshold", entries: [turn(10, "old"), turn(41, "new")], firstKept: 50 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ decline: true });
+		expect(result).toEqual({ kind: "decline" });
 	});
 
 	it("caps the summarizer prompt at 24000 chars", async () => {
@@ -404,7 +404,7 @@ describe("beforeCompactSittings", () => {
 			{ reason: "threshold", entries, firstKept: 50 },
 			deps({ db, complete }),
 		);
-		expect(result).toEqual({ summary: "summary" });
+		expect(result).toEqual({ kind: "summary", summary: "summary" });
 		expect(calls).toHaveLength(1);
 		expect(calls[0]!.prompt.length).toBeLessThanOrEqual(24_000);
 	});

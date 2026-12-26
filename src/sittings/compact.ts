@@ -67,7 +67,7 @@ export async function beforeCompactSittings(
 		firstKept: number;
 	},
 	deps: CompactDeps,
-): Promise<{ decline: true } | { summary: string } | undefined> {
+): Promise<{ kind: "decline" } | { kind: "summary"; summary: string } | undefined> {
 	if (deps.db.sittings([deps.conversationId]).length === 0) return undefined;
 	const ownLineage = (): LineageLink[] => [{
 		conversationId: deps.conversationId,
@@ -87,10 +87,10 @@ export async function beforeCompactSittings(
 
 	// A declined overflow fails the run and a declined manual is a silent
 	// no-op, so only threshold may decline; the others get the fixed text.
-	const beforeBoundary = (): { decline: true } | { summary: string } =>
+	const beforeBoundary = (): { kind: "decline" } | { kind: "summary"; summary: string } =>
 		compaction.reason === "threshold"
-			? { decline: true }
-			: { summary: OVERFLOW_SUMMARY };
+			? { kind: "decline" }
+			: { kind: "summary", summary: OVERFLOW_SUMMARY };
 
 	if (compaction.firstKept <= startEntryId) return beforeBoundary();
 
@@ -119,7 +119,7 @@ export async function beforeCompactSittings(
 			timeoutMs: COMPLETE_TIMEOUT_MS,
 		});
 		if (result.text.trim() === "") return beforeBoundary();
-		return { summary: result.text };
+		return { kind: "summary", summary: result.text };
 	} catch {
 		return beforeBoundary();
 	}

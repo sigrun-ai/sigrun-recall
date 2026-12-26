@@ -22,7 +22,8 @@ export declare function beforeCompactSittings(compaction: {
     entries: readonly EntryRecord[];
     firstKept: number;
 }, deps: CompactDeps): Promise<{
-    decline: true;
+    kind: "decline";
 } | {
+    kind: "summary";
     summary: string;
 } | undefined>;

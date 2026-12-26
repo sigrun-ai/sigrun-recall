@@ -65,8 +65,8 @@ export async function beforeCompactSittings(compaction, deps) {
     // A declined overflow fails the run and a declined manual is a silent
     // no-op, so only threshold may decline; the others get the fixed text.
     const beforeBoundary = () => compaction.reason === "threshold"
-        ? { decline: true }
-        : { summary: OVERFLOW_SUMMARY };
+        ? { kind: "decline" }
+        : { kind: "summary", summary: OVERFLOW_SUMMARY };
     if (compaction.firstKept <= startEntryId)
         return beforeBoundary();
     let rangeStart = Number.POSITIVE_INFINITY;
@@ -96,7 +96,7 @@ export async function beforeCompactSittings(compaction, deps) {
         });
         if (result.text.trim() === "")
             return beforeBoundary();
-        return { summary: result.text };
+        return { kind: "summary", summary: result.text };
     }
     catch {
         return beforeBoundary();
